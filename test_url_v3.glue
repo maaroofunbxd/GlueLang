@@ -1,0 +1,15 @@
+import PATH
+
+import PATH
+
+str shite = echo 'ss-unbxd-gus-prod-canadacomputers40401758746956'
+
+#str shite = echo 'ss-unbxd-prod-Durian27261637909420'
+str ALBUS_HOST = echo 'http://configstore.prod.use-1d.infra'
+
+# Remove 'http://' using sd
+str host = echo ALBUS_HOST >>= sd 'http://' ''
+
+# Construct and print the final URL on one line
+str url = echo 'proxy.unbxd.io/' >> echo host >> echo '/sites/' >> echo shite >> echo '/config?service=des&handler=dimension'
+echo  url >>= tr -d '\n' >>= awk '{print $0}'

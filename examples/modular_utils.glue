@@ -1,0 +1,60 @@
+import PATH
+
+# Modular utility procedures for common Unix operations
+# This demonstrates how to create reusable modules
+
+# File operations module
+proc count_lines = do
+  file f = cat argv[1]
+  wc -l f
+
+proc file_exists = do
+  test -f argv[1] ?> echo 'exists' !> echo 'not found'
+
+proc get_file_size = do
+  file f = cat argv[1]
+  wc -c f
+
+# Text processing module
+proc find_pattern = do
+  str pattern = echo argv[1]
+  file f = cat argv[2]
+  grep pattern f
+
+proc extract_column = do
+  str delimiter = echo argv[1]
+  str column = echo argv[2]
+  file f = cat argv[3]
+  cut -d delimiter -f column f
+
+proc reverse_lines = do
+  file f = cat argv[1]
+  tac f
+
+proc sort_lines = do
+  file f = cat argv[1]
+  sort f
+
+proc unique_lines = do
+  file f = cat argv[1]
+  sort f >>= uniq
+
+# Data processing module
+proc filter_and_count = do
+  str pattern = echo argv[1]
+  file f = cat argv[2]
+  grep pattern f >>= wc -l
+
+proc process_logs = do
+  str log_file = echo argv[1]
+  str pattern = echo argv[2]
+  
+  file filtered = grep pattern log_file
+  file sorted = sort filtered
+  file unique = uniq sorted
+  wc -l unique
+
+# Example usage (commented out - uncomment to use)
+# this.count_lines '/etc/passwd'
+# this.find_pattern 'root' '/etc/passwd'
+# this.extract_column ':' '1' '/etc/passwd'

@@ -1,0 +1,22 @@
+import PATH
+
+# Script to replay reranker requests following GlueLang best practices
+# Usage: glue replay_reranker_standard.glue [log_file] [base_url]
+
+proc replay_reranker = do
+  # Get arguments with defaults using where clause (more idiomatic)
+  str log_file = echo argv[1] >>= grep -q . ?> echo argv[1] !> echo 'reranker_logs.txt'
+  str base_url = echo argv[2] >>= grep -q . ?> echo argv[2] !> echo 'http://localhost:8080'
+  
+  # Step 1: Extract requests
+  # Variables are used directly as command arguments (standard GlueLang practice)
+  python3 extract_reranker_sites.py -i log_file --extract-requests --api rerank -o 'rerank_requests.jsonl'
+  
+  # Step 2: Replay first request with curl-only
+  python3 replay_request.py -i 'rerank_requests.jsonl' -n 1 --curl-only --base-url base_url
+  
+  # Step 3: Replay with urllib
+  python3 replay_request.py -i 'rerank_requests.jsonl' -n 1 --base-url base_url
+
+# Execute with command line arguments
+this.replay_reranker argv[1] argv[2]

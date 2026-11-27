@@ -1,0 +1,27 @@
+import PATH
+
+# This script accepts two parameters:
+# 1. shite value (e.g. ss-unbxd-prod-...)
+# 2. host type (prod, stg, dev, qa, local)
+
+proc build_url = do
+  str s = echo argv[1]
+  str t = echo argv[2]
+
+  # Select the host based on the type provided
+  str raw = do
+    echo t >>= grep -q 'stg'   ?> echo 'http://configstore.stg.infra'
+    !> echo t >>= grep -q 'dev'   ?> echo 'http://configstore.dev.infra'
+    !> echo t >>= grep -q 'qa'    ?> echo 'http://configstore.qa.infra'
+    !> echo t >>= grep -q 'local' ?> echo 'http://localhost:8080'
+    !> echo 'http://configstore.prod.use-1d.infra'
+
+  # Remove http:// and join pieces
+  str h = echo raw >>= sd 'http://' ''
+  str final = echo 'proxy.unbxd.io/' >> echo h >> echo '/sites/' >> echo s >> echo '/config?service=des&handler=dimension'
+  
+  # Ensure the output is on a single line
+  echo final >>= tr -d '\n' >>= awk '{print $0}'
+
+# Execute the procedure with the command line arguments
+this.build_url argv[1] argv[2]

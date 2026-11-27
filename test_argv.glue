@@ -1,0 +1,7 @@
+import PATH
+
+str region = echo 'ap-southeast-1'
+str cmd = echo ''
+
+/bin/echo 'Region:' region
+/bin/echo 'Cmd:' cmd

@@ -1,0 +1,49 @@
+import PATH
+
+str region = echo argv[1]
+str cmd = echo argv[2]
+
+echo 'Accessing cluster in region:' region
+
+echo region >>= grep -q '^us-east-1d$' ?> do
+  str ssh_host = echo 'ai'
+  str ssh_user = echo 'ai-prod-us-east-1-eks'
+  echo 'Region: US East 1D'
+  echo 'SSH Host:' ssh_host
+  echo 'SSH User:' ssh_user
+  test -z cmd ?> do
+    echo 'Entering interactive mode...'
+    ssh '-t' 'ec2-user@usejump.unbxd.io' 'ssh -t' ssh_host 'sudo su -' ssh_user '-c' 'cd ~/mrf/holiday-test-unbxd && exec bash' !> true
+  !> do
+    echo 'Executing command:' cmd
+    str ssh_cmd = echo 'cd ~/mrf/holiday-test-unbxd && git fetch origin >/dev/null 2>&1 && git rebase origin/main >/dev/null 2>&1 &&' cmd
+    ssh '-t' 'ec2-user@usejump.unbxd.io' 'ssh -t' ssh_host 'sudo su -' ssh_user '-c' ssh_cmd !> true
+!> echo region >>= grep -q '^ap-southeast-1$' ?> do
+  str ssh_host = echo '10.204.19.93'
+  str ssh_user = echo 'ai-ap-southeast-1-eks'
+  echo 'Region: AP Southeast 1'
+  echo 'SSH Host:' ssh_host
+  echo 'SSH User:' ssh_user
+  test -z cmd ?> do
+    echo 'Entering interactive mode...'
+    ssh '-t' 'ec2-user@usejump.unbxd.io' 'ssh -t' ssh_host 'sudo su -' ssh_user '-c' 'cd ~/mrf/holiday-test-unbxd && exec bash' !> true
+  !> do
+    echo 'Executing command:' cmd
+    str ssh_cmd = echo 'cd ~/mrf/holiday-test-unbxd && git fetch origin >/dev/null 2>&1 && git rebase origin/main >/dev/null 2>&1 &&' cmd
+    ssh '-t' 'ec2-user@usejump.unbxd.io' 'ssh -t' ssh_host 'sudo su -' ssh_user '-c' ssh_cmd !> true
+!> echo region >>= grep -q '^eu-west-2$' ?> do
+  str ssh_host = echo '10.210.0.92'
+  str ssh_user = echo 'ai-prod-eu-west-2-eks'
+  echo 'Region: EU West 2'
+  echo 'SSH Host:' ssh_host
+  echo 'SSH User:' ssh_user
+  test -z cmd ?> do
+    echo 'Entering interactive mode...'
+    ssh '-t' 'ec2-user@usejump.unbxd.io' 'ssh -t' ssh_host 'sudo su -' ssh_user '-c' 'cd ~/mrf/holiday-test-unbxd && exec bash' !> true
+  !> do
+    echo 'Executing command:' cmd
+    str ssh_cmd = echo 'cd ~/mrf/holiday-test-unbxd && git fetch origin >/dev/null 2>&1 && git rebase origin/main >/dev/null 2>&1 &&' cmd
+    ssh '-t' 'ec2-user@usejump.unbxd.io' 'ssh -t' ssh_host 'sudo su -' ssh_user '-c' ssh_cmd !> true
+!> do
+  echo 'Error: Unsupported region:' region
+  /usr/bin/false

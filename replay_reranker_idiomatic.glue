@@ -1,0 +1,20 @@
+import PATH
+
+# Most idiomatic GlueLang version using where clauses
+# Usage: glue replay_reranker_idiomatic.glue [log_file] [base_url]
+
+proc replay_reranker = do
+  # Use where clause for variable definitions (more idiomatic)
+  python3 extract_reranker_sites.py -i log_file --extract-requests --api rerank -o 'rerank_requests.jsonl'
+    where
+      str log_file = echo argv[1] >>= grep -q . ?> echo argv[1] !> echo 'reranker_logs.txt'
+  
+  python3 replay_request.py -i 'rerank_requests.jsonl' -n 1 --curl-only --base-url base_url
+    where
+      str base_url = echo argv[2] >>= grep -q . ?> echo argv[2] !> echo 'http://localhost:8080'
+  
+  python3 replay_request.py -i 'rerank_requests.jsonl' -n 1 --base-url base_url
+    where
+      str base_url = echo argv[2] >>= grep -q . ?> echo argv[2] !> echo 'http://localhost:8080'
+
+this.replay_reranker argv[1] argv[2]

@@ -1,0 +1,93 @@
+import PATH
+
+# Comprehensive curl testing suite
+# Demonstrates testing API endpoints with different routes and variables
+
+# Configuration
+str base_url = echo argv[1] >>= grep -q . ?> echo argv[1] !> echo 'http://localhost:8080'
+str api_key = echo argv[2] >>= grep -q . ?> echo argv[2] !> echo ''
+
+# Helper: Build URL with route
+proc build_url = do
+  str route = echo argv[1]
+  echo base_url >> echo route
+
+# Helper: Build URL with query params
+proc build_url_with_params = do
+  str route = echo argv[1]
+  str params = echo argv[2]
+  echo base_url >> echo route >> echo '?' >> echo params
+
+# Test GET request
+proc test_get = do
+  str route = echo argv[1]
+  str expected_status = echo argv[2]
+  
+  echo 'GET' route
+  str url = this.build_url route
+  str status = curl -s -o /dev/null -w '%{http_code}' url
+  echo status >>= grep -q expected_status ?> echo '  PASS' !> echo '  FAIL: got' status
+
+# Test POST with JSON
+proc test_post_json = do
+  str route = echo argv[1]
+  str json_data = echo argv[2]
+  str expected_status = echo argv[3]
+  
+  echo 'POST' route
+  file json_file = echo json_data
+  str url = this.build_url route
+  str status = curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d json_file url
+  echo status >>= grep -q expected_status ?> echo '  PASS' !> echo '  FAIL: got' status
+
+# Test with authentication
+proc test_with_auth = do
+  str route = echo argv[1]
+  str method = echo argv[2]
+  str expected_status = echo argv[3]
+  
+  echo method route '(with auth)'
+  str url = this.build_url route
+  str status = curl -s -o /dev/null -w '%{http_code}' -X method -H 'Authorization: Bearer' api_key url
+  echo status >>= grep -q expected_status ?> echo '  PASS' !> echo '  FAIL: got' status
+
+# Test suite: User endpoints
+proc test_user_endpoints = do
+  echo '=== User Endpoints ==='
+  
+  str user_id = echo '123'
+  str user_email = echo 'test@example.com'
+  
+  this.test_get '/api/users' '200'
+  this.test_get '/api/users/' user_id '200'
+  this.test_get '/api/users/999' '404'
+  this.test_post_json '/api/users' '{"email":"' user_email '","name":"Test"}' '201'
+
+# Test suite: Post endpoints  
+proc test_post_endpoints = do
+  echo '=== Post Endpoints ==='
+  
+  str post_id = echo '456'
+  str user_id = echo '123'
+  
+  this.test_get '/api/posts' '200'
+  this.test_get '/api/posts/' post_id '200'
+  this.test_get '/api/users/' user_id '/posts' '200'
+  this.test_post_json '/api/posts' '{"title":"Test","content":"Hello"}' '201'
+
+# Test suite: Search with variables
+proc test_search_endpoints = do
+  echo '=== Search Endpoints ==='
+  
+  str query1 = echo 'test'
+  str query2 = echo 'python'
+  str category = echo 'tech'
+  
+  this.test_get '/api/search?q=' query1 '200'
+  this.test_get '/api/search?q=' query2 '&category=' category '200'
+  this.test_get '/api/search?q=invalid12345' '404'
+
+# Run all test suites
+this.test_user_endpoints
+this.test_post_endpoints
+this.test_search_endpoints

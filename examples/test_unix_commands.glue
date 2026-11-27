@@ -1,0 +1,39 @@
+import PATH
+
+# Example: Testing Unix commands with GlueLang
+# This demonstrates how to test commands and create reusable test procedures
+
+# Test procedure for grep command
+proc test_grep = do
+  str pattern = echo argv[1]
+  file test_data = echo argv[2]
+  str expected_count = echo argv[3]
+  
+  echo 'Testing grep with pattern:' pattern
+  str actual_count = grep -c pattern test_data
+  echo actual_count >>= grep -q expected_count ?> echo 'PASS' !> echo 'FAIL'
+
+# Test procedure for cut command
+proc test_cut = do
+  str delimiter = echo argv[1]
+  str field = echo argv[2]
+  file test_data = echo argv[3]
+  str expected = echo argv[4]
+  
+  echo 'Testing cut -d' delimiter '-f' field
+  str actual = cut -d delimiter -f field test_data
+  echo actual >>= grep -q expected ?> echo 'PASS' !> echo 'FAIL'
+
+# Test procedure for sort command
+proc test_sort = do
+  file test_data = echo argv[1]
+  str expected_first = echo argv[2]
+  
+  echo 'Testing sort'
+  str actual_first = sort test_data >>= head -n 1
+  echo actual_first >>= grep -q expected_first ?> echo 'PASS' !> echo 'FAIL'
+
+# Run tests
+this.test_grep 'hello' 'hello world\nfoo bar\nhello again' '2'
+this.test_cut ':' '1' 'root:x:0:0:root:/root:/bin/bash' 'root'
+this.test_sort 'c\nb\na' 'a'

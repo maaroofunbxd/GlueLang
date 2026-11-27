@@ -1,0 +1,4 @@
+import PATH
+
+str region = echo argv[1]
+echo region

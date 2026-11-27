@@ -1,0 +1,9 @@
+
+str shite = echo 'ss-unbxd-prod-Durian27261637909420'
+str ALBUS_HOST = echo 'http://configstore.prod.use-1d.infra'
+
+# Remove 'http://' using sd
+str host = echo ALBUS_HOST >>= sd 'http://' ''
+
+# Construct and print the final URL
+echo "proxy.unbxd.io/" >> echo host >> echo "/sites/" >> echo shite >> echo "/config?service=des&handler=dimension"

@@ -1,0 +1,17 @@
+import PATH
+
+# Simple script to replay reranker requests
+# Usage: glue replay_reranker_simple.glue [log_file] [base_url]
+
+# Step 1: Extract requests
+# Default: reranker_logs.txt, or use argv[1] if provided
+str log_file = echo argv[1] >>= grep -q . ?> echo argv[1] !> echo 'reranker_logs.txt'
+python3 extract_reranker_sites.py -i log_file --extract-requests --api rerank -o 'rerank_requests.jsonl'
+
+# Step 2: Replay first request with curl-only (to see the curl command)
+# Default: http://localhost:8080, or use argv[2] if provided
+str base_url = echo argv[2] >>= grep -q . ?> echo argv[2] !> echo 'http://localhost:8080'
+python3 replay_request.py -i 'rerank_requests.jsonl' -n 1 --curl-only --base-url base_url
+
+# Step 3: Replay with urllib
+python3 replay_request.py -i 'rerank_requests.jsonl' -n 1 --base-url base_url

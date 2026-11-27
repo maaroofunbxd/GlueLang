@@ -1,0 +1,66 @@
+import PATH
+
+# Testing curl requests with different routes/variables in GlueLang
+# This demonstrates how to test multiple endpoints with different parameters
+
+# Base URL configuration
+str base_url = echo 'http://localhost:8080'
+
+# Test procedure for a single endpoint
+proc test_endpoint = do
+  str route = echo argv[1]
+  str method = echo argv[2]
+  str expected_status = echo argv[3]
+  
+  echo 'Testing:' method route
+  str full_url = echo base_url >> echo route
+  str status_code = curl -s -o /dev/null -w '%{http_code}' -X method full_url
+  echo status_code >>= grep -q expected_status ?> echo 'PASS' !> echo 'FAIL: Expected' expected_status 'got' status_code
+
+# Test with query parameters
+proc test_endpoint_with_params = do
+  str route = echo argv[1]
+  str param_name = echo argv[2]
+  str param_value = echo argv[3]
+  str expected_status = echo argv[4]
+  
+  echo 'Testing:' route 'with' param_name '=' param_value
+  str full_url = echo base_url >> echo route >> echo '?' >> echo param_name >> echo '=' >> echo param_value
+  str status_code = curl -s -o /dev/null -w '%{http_code}' full_url
+  echo status_code >>= grep -q expected_status ?> echo 'PASS' !> echo 'FAIL'
+
+# Test with JSON body
+proc test_endpoint_json = do
+  str route = echo argv[1]
+  str json_body = echo argv[2]
+  str expected_status = echo argv[3]
+  
+  echo 'Testing POST:' route
+  file json_file = echo json_body
+  str status_code = curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d json_file base_url route
+  echo status_code >>= grep -q expected_status ?> echo 'PASS' !> echo 'FAIL'
+
+# Test multiple routes
+proc test_routes = do
+  echo '=== Testing Multiple Routes ==='
+  
+  this.test_endpoint '/api/users' 'GET' '200'
+  this.test_endpoint '/api/posts' 'GET' '200'
+  this.test_endpoint '/api/invalid' 'GET' '404'
+  this.test_endpoint '/api/users/123' 'GET' '200'
+
+# Test with different variables
+proc test_with_variables = do
+  echo '=== Testing with Variables ==='
+  
+  str user_id = echo '123'
+  str post_id = echo '456'
+  
+  this.test_endpoint '/api/users/' user_id 'GET' '200'
+  this.test_endpoint '/api/posts/' post_id 'GET' '200'
+  this.test_endpoint_with_params '/api/search' 'q' 'test' '200'
+  this.test_endpoint_with_params '/api/search' 'q' 'invalid' '404'
+
+# Run tests
+this.test_routes
+this.test_with_variables

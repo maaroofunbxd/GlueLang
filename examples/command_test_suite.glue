@@ -1,0 +1,54 @@
+import PATH
+
+# Comprehensive test suite for Unix commands
+# Demonstrates testing workflow with GlueLang
+
+# Test runner procedure
+proc run_test = do
+  str test_name = echo argv[1]
+  str command = echo argv[2]
+  str expected_output = echo argv[3]
+  
+  echo '========================================'
+  echo 'Test:' test_name
+  echo 'Command:' command
+  echo 'Expected:' expected_output
+  
+  file actual_output = command
+  diff expected_output actual_output >>= echo 'PASS' !> echo 'FAIL'
+  echo ''
+
+# Test suite for grep
+proc test_suite_grep = do
+  echo '=== Testing grep command ==='
+  
+  file test_file = echo 'hello world\nfoo bar\nhello again\nbaz qux'
+  
+  this.run_test 'grep_basic' 'grep hello test_file' 'hello world\nhello again'
+  this.run_test 'grep_count' 'grep -c hello test_file' '2'
+  this.run_test 'grep_invert' 'grep -v hello test_file' 'foo bar\nbaz qux'
+
+# Test suite for cut
+proc test_suite_cut = do
+  echo '=== Testing cut command ==='
+  
+  file test_file = echo 'root:x:0:0:root:/root:/bin/bash\nbin:x:1:1:bin:/bin:/usr/sbin/nologin'
+  
+  this.run_test 'cut_field1' 'cut -d: -f1 test_file' 'root\nbin'
+  this.run_test 'cut_field3' 'cut -d: -f3 test_file' '0\n1'
+
+# Test suite for sort
+proc test_suite_sort = do
+  echo '=== Testing sort command ==='
+  
+  file test_file = echo 'c\nb\na\nd'
+  
+  this.run_test 'sort_ascending' 'sort test_file' 'a\nb\nc\nd'
+  this.run_test 'sort_reverse' 'sort -r test_file' 'd\nc\nb\na'
+
+# Run all test suites
+this.test_suite_grep
+this.test_suite_cut
+this.test_suite_sort
+
+echo '=== All tests completed ==='
